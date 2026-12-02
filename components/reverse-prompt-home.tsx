@@ -13,7 +13,9 @@ import {
   HOME_WEBSITE_EXAMPLES,
 } from "@/lib/home-example-repos";
 import { parseGitHubRepoInput } from "@/lib/parse-github-repo";
-import { RepoPromptActions } from "@/components/repo-prompt-actions";
+import { RepoPromptCta } from "@/components/repo-prompt-cta";
+import { REPO_CTA_START } from "@/lib/prompt-cta";
+import { copyPromptToClipboard } from "@/lib/copy-prompt-to-clipboard";
 import { parseWebsiteInput, urlToSlug } from "@/lib/parse-website-input";
 import {
   type HistoryEntry,
@@ -52,6 +54,7 @@ export function ReversePromptHome({
   const [error, setError] = useState<string | null>(null);
   const [rateLimited, setRateLimited] = useState(false);
   const [prompt, setPrompt] = useState(initialPrompt ?? "");
+  const [copied, setCopied] = useState(false);
   const resultsRef = useRef<HTMLDivElement | null>(null);
   const autoSubmitStartedRef = useRef(false);
 
@@ -68,6 +71,7 @@ export function ReversePromptHome({
     setError(null);
     setRateLimited(false);
     setPrompt("");
+    setCopied(false);
     setLoading(true);
     try {
       const res = await fetch("/api/reverse-prompt", {
@@ -281,6 +285,17 @@ export function ReversePromptHome({
     });
     return () => cancelAnimationFrame(id);
   }, [prompt]);
+
+  async function copyPrompt() {
+    if (!prompt) return;
+    try {
+      await copyPromptToClipboard(prompt, "repo");
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setError("Could not copy to clipboard.");
+    }
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-[#FFFDF8] text-zinc-900">
@@ -519,7 +534,11 @@ export function ReversePromptHome({
                 <h2 className="text-sm font-semibold text-zinc-700">
                   Reverse engineered prompt
                 </h2>
-                <RepoPromptActions prompt={prompt} />
+                <RepoPromptCta
+                  startsAt={REPO_CTA_START}
+                  copied={copied}
+                  onCopy={copyPrompt}
+                />
               </div>
               <div className="max-h-[min(70vh,32rem)] overflow-auto rounded-lg border border-zinc-200 bg-white p-4 text-sm leading-relaxed text-zinc-800">
                 <ReactMarkdown
