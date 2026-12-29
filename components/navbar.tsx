@@ -195,6 +195,7 @@ export function Navbar({ isSubscriber: isSubscriberProp, creditBalance: creditBa
   const pathname = usePathname();
   const homeHref = useAppHref("/");
   const communityHref = useAppHref("/community");
+  const legalHref = useAppHref("/privacy");
   const historyHref = useAppHref("/history");
   const {
     user,
@@ -450,6 +451,14 @@ export function Navbar({ isSubscriber: isSubscriberProp, creditBalance: creditBa
                           Subscription
                         </button>
                       ) : null}
+                      <Link
+                        href={legalHref}
+                        role="menuitem"
+                        className="block border-b-2 border-zinc-200 px-4 py-3 text-left text-sm font-semibold text-zinc-900 hover:bg-zinc-50"
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        Legal
+                      </Link>
                       <button
                         type="button"
                         role="menuitem"
